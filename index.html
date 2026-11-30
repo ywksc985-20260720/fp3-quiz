@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F6F3">
+<title>FP3級 ランダム問題</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FP3問題">
+<style>
+  :root{
+    --bg:#F7F6F3;
+    --card:#FFFFFF;
+    --line:#E4E1D8;
+    --ink:#1C1B19;
+    --sub:#7A776D;
+    --teal:#2F6F5E;
+    --teal-soft:#E4EFEC;
+    --ng:#B4513F;
+    --ng-soft:#F6E7E3;
+    --up:#3E5C86;
+    --up-soft:#EAF0F7;
+    --up-line:#CBD8E8;
+    --warn:#8A6417;
+    --warn-soft:#FAF3E3;
+    --warn-line:#EBDDB8;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:480px;
+    margin:0 auto;
+    padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    min-height:100vh;
+  }
+  .chips{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:2px;
+    scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex-shrink:0;
+    font:inherit;
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--sub);
+    cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+  .seg{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:3px;
+  }
+  .seg button{
+    font:inherit;
+    font-size:13px;
+    padding:8px 6px;
+    border:0;
+    background:transparent;
+    color:var(--sub);
+    border-radius:9px;
+    cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{
+    background:var(--teal-soft);
+    color:var(--teal);
+    font-weight:600;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:20px 18px;
+  }
+  .tagrow{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:6px 10px;
+    margin:0 0 12px;
+  }
+  .tagrow .field-tag{margin:0;}
+  .meta{
+    font-size:11px;
+    color:var(--sub);
+  }
+  .up{
+    font-size:13px;
+    line-height:1.75;
+    color:var(--ink);
+    background:var(--up-soft);
+    border:1px solid var(--up-line);
+    border-radius:10px;
+    padding:10px 12px;
+    margin:12px 0 0;
+  }
+  .up-label{
+    display:block;
+    font-size:11px;
+    font-weight:600;
+    color:var(--up);
+    margin-bottom:3px;
+  }
+  .field-tag{
+    display:inline-block;
+    font-size:11px;
+    color:var(--teal);
+    background:var(--teal-soft);
+    padding:3px 10px;
+    border-radius:999px;
+    margin:0 0 12px;
+  }
+  .question{
+    font-size:17px;
+    line-height:1.7;
+    margin:0;
+    font-weight:500;
+  }
+  .choices{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:18px;
+  }
+  .choice{
+    font:inherit;
+    font-size:15px;
+    line-height:1.6;
+    text-align:left;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    width:100%;
+    padding:13px 14px;
+    background:var(--bg);
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:12px;
+    cursor:pointer;
+  }
+  .choice .no{
+    flex-shrink:0;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--card);
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--sub);
+    margin-top:1px;
+  }
+  .choice:disabled{cursor:default;}
+  .choice.is-correct{
+    background:var(--teal-soft);
+    border-color:var(--teal);
+  }
+  .choice.is-correct .no{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .choice.is-wrong{
+    background:var(--ng-soft);
+    border-color:var(--ng);
+  }
+  .choice.is-wrong .no{background:var(--ng);border-color:var(--ng);color:#fff;}
+  .result{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .verdict{
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 8px;
+  }
+  .verdict.ok{color:var(--teal);}
+  .verdict.ng{color:var(--ng);}
+  .exp{
+    font-size:14px;
+    line-height:1.8;
+    color:var(--ink);
+    margin:0;
+  }
+  .rev{
+    font-size:13px;
+    line-height:1.75;
+    color:var(--ink);
+    background:var(--warn-soft);
+    border:1px solid var(--warn-line);
+    border-radius:10px;
+    padding:10px 12px;
+    margin:12px 0 0;
+  }
+  .rev-label{
+    display:block;
+    font-size:11px;
+    font-weight:600;
+    color:var(--warn);
+    margin-bottom:3px;
+  }
+  .next{
+    font:inherit;
+    font-size:15px;
+    font-weight:600;
+    width:100%;
+    margin-top:16px;
+    padding:14px;
+    background:var(--teal);
+    color:#fff;
+    border:0;
+    border-radius:12px;
+    cursor:pointer;
+  }
+  .empty{
+    text-align:center;
+    padding:12px 4px;
+  }
+  .empty p{margin:0 0 4px;font-size:15px;line-height:1.7;}
+  .empty .sub{font-size:13px;color:var(--sub);}
+  .foot{
+    margin-top:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12px;
+    color:var(--sub);
+    padding-top:4px;
+  }
+  .link{
+    font:inherit;
+    font-size:12px;
+    color:var(--sub);
+    background:none;
+    border:0;
+    text-decoration:underline;
+    cursor:pointer;
+    padding:4px 0;
+  }
+  button:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="chips" id="chips"></div>
+  <div class="seg" id="seg">
+    <button type="button" id="modeAll" aria-pressed="true">ランダム出題</button>
+    <button type="button" id="modeReview" aria-pressed="false">間違えた問題</button>
+  </div>
+
+  <div class="card" id="stage"></div>
+
+  <div class="foot">
+    <span id="score"></span>
+    <button type="button" class="link" id="resetBtn">記録をリセット</button>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+(function(){
+  var FIELDS = [
+    {key:'all', label:'すべて'},
+    {key:'ライフ', label:'ライフ'},
+    {key:'リスク', label:'リスク'},
+    {key:'金融', label:'金融'},
+    {key:'タックス', label:'タックス'},
+    {key:'不動産', label:'不動産'},
+    {key:'相続', label:'相続'}
+  ];
+  var FULL = {
+    'ライフ':'ライフプランニングと資金計画',
+    'リスク':'リスク管理',
+    '金融':'金融資産運用',
+    'タックス':'タックスプランニング',
+    '不動産':'不動産',
+    '相続':'相続・事業承継'
+  };
+  var STORE = 'fp3-quiz-v1';
+  var state = {filter:'all', mode:'all', stats:{}};
+  var currentId = null;
+
+  try{
+    var raw = localStorage.getItem(STORE);
+    if(raw){
+      var p = JSON.parse(raw);
+      if(p && typeof p === 'object'){
+        state.filter = p.filter || 'all';
+        state.mode = p.mode || 'all';
+        state.stats = p.stats || {};
+      }
+    }
+  }catch(e){}
+
+  function save(){
+    try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+  }
+
+  var chipsEl = document.getElementById('chips');
+  var stageEl = document.getElementById('stage');
+  var scoreEl = document.getElementById('score');
+  var modeAll = document.getElementById('modeAll');
+  var modeReview = document.getElementById('modeReview');
+
+  function inField(q){ return state.filter === 'all' || q.field === state.filter; }
+  function wrongList(){
+    return QUESTIONS.filter(function(q){
+      var s = state.stats[q.id];
+      return inField(q) && s && s.last === 0;
+    });
+  }
+  function pool(){
+    var p = QUESTIONS.filter(inField);
+    if(state.mode === 'review'){
+      p = p.filter(function(q){ var s = state.stats[q.id]; return s && s.last === 0; });
+    }
+    return p;
+  }
+  function pick(){
+    var p = pool();
+    if(!p.length) return null;
+    var cand = p.length > 1 ? p.filter(function(q){ return q.id !== currentId; }) : p;
+    var w = cand.map(function(q){
+      var s = state.stats[q.id];
+      if(!s) return 3;
+      return s.last === 0 ? 4 : 1;
+    });
+    var total = w.reduce(function(a,b){ return a + b; }, 0);
+    var r = Math.random() * total;
+    for(var i = 0; i < cand.length; i++){
+      r -= w[i];
+      if(r <= 0) return cand[i];
+    }
+    return cand[cand.length - 1];
+  }
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function renderChips(){
+    chipsEl.innerHTML = '';
+    FIELDS.forEach(function(f){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = f.label;
+      b.setAttribute('aria-pressed', state.filter === f.key ? 'true' : 'false');
+      b.addEventListener('click', function(){
+        state.filter = f.key;
+        save();
+        renderChips();
+        next();
+      });
+      chipsEl.appendChild(b);
+    });
+  }
+
+  function renderMode(){
+    modeAll.setAttribute('aria-pressed', state.mode === 'all' ? 'true' : 'false');
+    modeReview.setAttribute('aria-pressed', state.mode === 'review' ? 'true' : 'false');
+    modeReview.textContent = '間違えた問題（' + wrongList().length + '）';
+  }
+
+  function renderScore(){
+    var c = 0, w = 0;
+    Object.keys(state.stats).forEach(function(k){
+      c += state.stats[k].c || 0;
+      w += state.stats[k].w || 0;
+    });
+    var n = c + w;
+    scoreEl.textContent = n === 0
+      ? 'まだ回答がありません'
+      : '累計 ' + n + '問中 ' + c + '問正解（' + Math.round(c / n * 100) + '％）';
+  }
+
+  function renderEmpty(){
+    stageEl.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'empty';
+    var p1 = document.createElement('p');
+    var p2 = document.createElement('p');
+    p2.className = 'sub';
+    if(state.mode === 'review'){
+      p1.textContent = '復習する問題はありません。';
+      p2.textContent = '直近で間違えた問題がここに並びます。';
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'next';
+      back.textContent = 'ランダム出題に戻る';
+      back.addEventListener('click', function(){
+        state.mode = 'all';
+        save();
+        renderMode();
+        next();
+      });
+      box.appendChild(p1); box.appendChild(p2); box.appendChild(back);
+    }else{
+      p1.textContent = 'この分野の問題はまだありません。';
+      box.appendChild(p1);
+    }
+    stageEl.appendChild(box);
+  }
+
+  function show(q){
+    currentId = q.id;
+    stageEl.innerHTML = '';
+
+    var row = document.createElement('div');
+    row.className = 'tagrow';
+    var tag = document.createElement('span');
+    tag.className = 'field-tag';
+    tag.textContent = FULL[q.field] || q.field;
+    row.appendChild(tag);
+    if(typeof EXAM_META !== 'undefined'){
+      var meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = '基準日 ' + EXAM_META.base + '／確認 ' + (q.checked || EXAM_META.checked);
+      row.appendChild(meta);
+    }
+    stageEl.appendChild(row);
+
+    var qt = document.createElement('p');
+    qt.className = 'question';
+    qt.textContent = q.q;
+    stageEl.appendChild(qt);
+
+    var list = document.createElement('div');
+    list.className = 'choices';
+    stageEl.appendChild(list);
+
+    var order = q.choices.map(function(_, i){ return i; });
+    if(!q.fixed) order = shuffle(order);
+    var buttons = [];
+    var answered = false;
+
+    order.forEach(function(origIdx, pos){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice';
+      var no = document.createElement('span');
+      no.className = 'no';
+      no.textContent = String(pos + 1);
+      var tx = document.createElement('span');
+      tx.textContent = q.choices[origIdx];
+      b.appendChild(no); b.appendChild(tx);
+      b.addEventListener('click', function(){
+        if(answered) return;
+        answered = true;
+        var ok = origIdx === q.answer;
+        var s = state.stats[q.id] || {c:0, w:0, last:null};
+        if(ok){ s.c += 1; s.last = 1; } else { s.w += 1; s.last = 0; }
+        state.stats[q.id] = s;
+        save();
+
+        buttons.forEach(function(bt, i){
+          bt.disabled = true;
+          if(order[i] === q.answer) bt.classList.add('is-correct');
+        });
+        if(!ok) b.classList.add('is-wrong');
+
+        var res = document.createElement('div');
+        res.className = 'result';
+        var v = document.createElement('p');
+        v.className = 'verdict ' + (ok ? 'ok' : 'ng');
+        var correctNo = order.indexOf(q.answer) + 1;
+        v.textContent = ok ? '正解です' : '不正解です（正解は ' + correctNo + '）';
+        var ex = document.createElement('p');
+        ex.className = 'exp';
+        ex.textContent = q.exp;
+        var nx = document.createElement('button');
+        nx.type = 'button';
+        nx.className = 'next';
+        nx.textContent = '次の問題';
+        nx.addEventListener('click', next);
+        res.appendChild(v); res.appendChild(ex);
+        if(q.rev){
+          var rv = document.createElement('p');
+          rv.className = 'rev';
+          var rl = document.createElement('span');
+          rl.className = 'rev-label';
+          rl.textContent = '教科書と違うかも';
+          rv.appendChild(rl);
+          rv.appendChild(document.createTextNode(q.rev));
+          res.appendChild(rv);
+        }
+        if(q.upcoming){
+          var up = document.createElement('p');
+          up.className = 'up';
+          var ul = document.createElement('span');
+          ul.className = 'up-label';
+          ul.textContent = '今後の改正（試験範囲かどうかは要確認）';
+          up.appendChild(ul);
+          up.appendChild(document.createTextNode(q.upcoming));
+          res.appendChild(up);
+        }
+        res.appendChild(nx);
+        stageEl.appendChild(res);
+
+        renderMode();
+        renderScore();
+        nx.focus();
+      });
+      buttons.push(b);
+      list.appendChild(b);
+    });
+  }
+
+  function next(){
+    renderMode();
+    renderScore();
+    var q = pick();
+    if(!q){ renderEmpty(); return; }
+    show(q);
+    window.scrollTo(0, 0);
+  }
+
+  modeAll.addEventListener('click', function(){
+    state.mode = 'all'; save(); next();
+  });
+  modeReview.addEventListener('click', function(){
+    state.mode = 'review'; save(); next();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(confirm('これまでの回答記録をすべて消します。よろしいですか？')){
+      state.stats = {};
+      save();
+      next();
+    }
+  });
+
+  renderChips();
+  next();
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('service-worker.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
